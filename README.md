@@ -39,7 +39,7 @@ The executable is at `./RTSim/nvmain.fast`
 
 ## Usage
 
-Run from the project directory to compare AFD-OFU and DMA-OFU. No extra dependencies are needed.
+Run from the project directory to compare AFD-OFU, DMA-OFU and RW. No extra dependencies are needed.
 
 ```bash
 python ./main.py
@@ -50,9 +50,20 @@ For `seq/example.seq`, the total shift costs are:
 ```text
 AFD-OFU: 21 shifts
 DMA-OFU: 9 shifts
+RW: 9 shifts (Python 3.14.7, seed 0, 60000 evaluations)
 ```
 
 These are Python single-port, lazy model results with free first alignment per DBC.
+
+RW follows Sections III-C and IV-A. Each of the 60,000 trials independently
+shuffles the variables and appends each to a uniformly chosen non-full DBC.
+This randomizes both assignment and order. The first placement with the
+lowest total shift cost wins. The sampling distribution and default seed (0)
+are implementation choices. Results can vary with seed and Python version.
+
+For a shorter run, use `python main.py --rw-seed 42 --rw-iterations 1000`.
+For other traces, call `RW.rw(seq, variables, num_dbcs, num_domains, seed=0,
+iterations=60000)` with a flat sequence of zero-based variable indices.
 
 Run tests:
 
@@ -80,7 +91,7 @@ python -m unittest -v
   - [x] DMA
   - [ ] ShiftReduce
 - [ ] GA (In paper's III-C)
-- [ ] RW (In paper's III-C)
+- [x] RW (In paper's III-C)
 
 ### 2. RTSim Integration & Automation
 
