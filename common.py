@@ -29,6 +29,10 @@ def parse_file(filename="./seq/example.seq") -> dict[str, dict[str, list[str]]]:
                         parsed[instance_name]["seqs"].append(seq)
                         i += seq_len + 1
                         num_seqs -= 1
+                elif toks[i] == "END":
+                    break
+                else:
+                    raise ValueError(f"Unexpected token {toks[i]!r} at index {i}")
     except IOError as err:
         print(f"{err}")
         sys.exit(1)

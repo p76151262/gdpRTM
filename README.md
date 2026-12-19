@@ -39,7 +39,7 @@ The executable is at `./RTSim/nvmain.fast`
 
 ## Usage
 
-Run from the project directory to compare AFD-OFU, DMA-OFU and DMA-Chen. No extra dependencies are needed.
+Run from the project directory to compare AFD-OFU, DMA-OFU, DMA-Chen and RW. No extra dependencies are needed.
 
 ```bash
 python ./main.py
@@ -51,6 +51,7 @@ For `seq/example.seq`, the total shift costs are:
 AFD-OFU: 21 shifts
 DMA-OFU: 9 shifts
 DMA-Chen: 11 shifts
+RW: 9 shifts (Python 3.14.7, seed 0, 60000 evaluations)
 ```
 
 These are Python single-port, lazy model results with free first alignment per DBC.
@@ -68,6 +69,16 @@ vertex with greatest summed edge weight to all placed vertices. Ties favor
 higher total edge weight, then the input DBC order. The standalone Chen
 test uses the journal's 17 accesses in Fig. 3(a) and checks Fig. 10's
 `fbedca` layout and 33 shifts.
+
+RW follows Sections III-C and IV-A. Each of the 60,000 trials independently
+shuffles the variables and appends each to a uniformly chosen non-full DBC.
+This randomizes both assignment and order. The first placement with the
+lowest total shift cost wins. The sampling distribution and default seed (0)
+are implementation choices. Results can vary with seed and Python version.
+
+For a shorter run, use `python main.py --rw-seed 42 --rw-iterations 1000`.
+For other traces, call `RW.rw(seq, variables, num_dbcs, num_domains, seed=0,
+iterations=60000)` with a flat sequence of zero-based variable indices.
 
 Run tests:
 
@@ -95,7 +106,7 @@ python -m unittest -v
   - [x] DMA
   - [ ] ShiftsReduce
 - [ ] GA (In paper's III-C)
-- [ ] RW (In paper's III-C)
+- [x] RW (In paper's III-C)
 
 ### 2. RTSim Integration & Automation
 

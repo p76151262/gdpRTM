@@ -104,12 +104,15 @@ class DMAOFUTests(unittest.TestCase):
             dma([0, 1, 0, 1], list('ab'), 1, 2)
 
     def test_main_reports_all_methods(self):
-        result = subprocess.run([sys.executable, '-B', 'main.py'],
+        result = subprocess.run([sys.executable, '-B', 'main.py',
+                                 '--rw-seed', '42', '--rw-iterations', '100'],
                                 cwd=Path(__file__).parent, capture_output=True,
                                 text=True, timeout=10, check=True)
         self.assertIn('AFD-OFU shift cost: [14, 7] (total 21)', result.stdout)
         self.assertIn('DMA-OFU shift cost: [4, 5] (total 9)', result.stdout)
         self.assertIn('DMA-Chen shift cost: [4, 7] (total 11)', result.stdout)
+        self.assertIn('RW seed: 42, evaluations: 100', result.stdout)
+        self.assertIn('RW shift cost:', result.stdout)
 
 
 if __name__ == '__main__':
