@@ -2,6 +2,7 @@
 import unittest
 from copy import deepcopy
 
+from common import shift_cost
 from Chen import (
     build_access_graph,
     chen,
@@ -405,6 +406,14 @@ class TestChenPlacement(unittest.TestCase):
 
 
 class TestChenIntegration(unittest.TestCase):
+
+    def test_single_port_shiftsreduce_journal_example(self):
+        # Khan et al., ShiftsReduce (ACM TACO 2019), Figs. 3(a) and 10.
+        variables = "abcdef"
+        seq = [variables.index(v) for v in "bcbaefdacedacadef"]
+        layout = chen([list(range(6))], seq, len(variables), num_ports=1)
+        self.assertEqual("".join(variables[v] for v in layout[0]), "fbedca")
+        self.assertEqual(shift_cost(layout, seq), [33])
 
     def test_ofu_style_arguments_run_both_phases_with_default_two_ports(self):
         self.assertEqual(chen([[0, 1, 2]], [0, 1, 0, 2, 1, 0], 3),

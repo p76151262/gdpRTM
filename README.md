@@ -39,7 +39,7 @@ The executable is at `./RTSim/nvmain.fast`
 
 ## Usage
 
-Run from the project directory to compare AFD-OFU and DMA-OFU. No extra dependencies are needed.
+Run from the project directory to compare AFD-OFU, DMA-OFU and DMA-Chen. No extra dependencies are needed.
 
 ```bash
 python ./main.py
@@ -50,9 +50,24 @@ For `seq/example.seq`, the total shift costs are:
 ```text
 AFD-OFU: 21 shifts
 DMA-OFU: 9 shifts
+DMA-Chen: 11 shifts
 ```
 
 These are Python single-port, lazy model results with free first alignment per DBC.
+
+DMA-Chen preserves the first K disjoint DBCs in DMA's first-use order.
+It calls `chen(..., num_ports=1)` on the remaining DBCs, using each DBC's
+own access subsequence. On the example, the layouts are `bcdeh` and `afgi`
+(4 + 7 shifts). Single-port operation is a replication assumption because
+the GDP-RTM paper's Table I does not specify a port count.
+
+For the single-port Chen ordering, we follow Section 4.1 of the
+[ShiftsReduce journal article](https://doi.org/10.1145/3372489).
+Start with the vertex of greatest total edge weight, then prepend the
+vertex with greatest summed edge weight to all placed vertices. Ties favor
+higher total edge weight, then the input DBC order. The standalone Chen
+test uses the journal's 17 accesses in Fig. 3(a) and checks Fig. 10's
+`fbedca` layout and 33 shifts.
 
 Run tests:
 
@@ -65,20 +80,20 @@ python -m unittest -v
 ### 1. Algorithm Implementation
 
 - [x] Main logics of Algorithm 1 (DMA)
-- [ ] [Chen](https://ieeexplore.ieee.org/document/7445241)'s S-DBC-P algorithm for intra-DBC placement of variables in $V_{ndj}$
-- [ ] [ShiftReduce](https://arxiv.org/abs/1903.03597) algorithm for same purpose of the Chen's algorithm
+- [x] [Chen](https://ieeexplore.ieee.org/document/7445241)'s S-DBC-P algorithm for intra-DBC placement of variables in $V_{ndj}$
+- [ ] [ShiftsReduce](https://doi.org/10.1145/3372489) for intra-DBC placement
 - [x] AFD-OFU
   - [x] AFD
   - [x] OFU
 - [x] DMA-OFU
   - [x] DMA
   - [x] OFU
-- [ ] DMA-Chen
+- [x] DMA-Chen
   - [x] DMA
-  - [ ] Chen
+  - [x] Chen
 - [ ] DMA-SR
   - [x] DMA
-  - [ ] ShiftReduce
+  - [ ] ShiftsReduce
 - [ ] GA (In paper's III-C)
 - [ ] RW (In paper's III-C)
 
