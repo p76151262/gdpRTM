@@ -39,7 +39,7 @@ The executable is at `./RTSim/nvmain.fast`
 
 ## Usage
 
-Run from the project directory to compare AFD-OFU, DMA-OFU and RW. No extra dependencies are needed.
+Run from the project directory to compare AFD-OFU, DMA-OFU, DMA-Chen, DMA-SR and RW. No extra dependencies are needed.
 
 ```bash
 python ./main.py
@@ -50,10 +50,26 @@ For `seq/example.seq`, the total shift costs are:
 ```text
 AFD-OFU: 21 shifts
 DMA-OFU: 9 shifts
+DMA-Chen: 11 shifts
+DMA-SR: 9 shifts
 RW: 9 shifts (Python 3.14.7, seed 0, 60000 evaluations)
 ```
 
 These are Python single-port, lazy model results with free first alignment per DBC.
+
+DMA-Chen and DMA-SR preserve first-use order in the first K disjoint DBCs
+returned by `dma()`. Each remaining DBC is reordered using its own access
+subsequence. With 2 DBCs and 512 domains per DBC, the example gives:
+
+| Method | Ordering | DBC 1 | DBC 2 | Shifts per DBC |
+| --- | --- | --- | --- | --- |
+| DMA-Chen | `chen(..., num_ports=1)` | `bcdeh` | `afgi` | 4 + 7 |
+| DMA-SR | `shifts_reduce()` | `bcdeh` | `fgia` | 4 + 5 |
+
+Single-port operation is a replication assumption because GDP-RTM Table I
+does not specify a port count. See Section 4.1 of the
+[ShiftsReduce journal article](https://doi.org/10.1145/3372489) for the
+single-port Chen ordering and Algorithm 1 for ShiftsReduce.
 
 RW follows Sections III-C and IV-A. Each of the 60,000 trials independently
 shuffles the variables and appends each to a uniformly chosen non-full DBC.
@@ -76,20 +92,20 @@ python -m unittest -v
 ### 1. Algorithm Implementation
 
 - [x] Main logics of Algorithm 1 (DMA)
-- [ ] [Chen](https://ieeexplore.ieee.org/document/7445241)'s S-DBC-P algorithm for intra-DBC placement of variables in $V_{ndj}$
-- [ ] [ShiftReduce](https://arxiv.org/abs/1903.03597) algorithm for same purpose of the Chen's algorithm
+- [x] [Chen](https://ieeexplore.ieee.org/document/7445241)'s S-DBC-P algorithm for intra-DBC placement of variables in $V_{ndj}$
+- [x] [ShiftsReduce](https://doi.org/10.1145/3372489) for intra-DBC placement
 - [x] AFD-OFU
   - [x] AFD
   - [x] OFU
 - [x] DMA-OFU
   - [x] DMA
   - [x] OFU
-- [ ] DMA-Chen
+- [x] DMA-Chen
   - [x] DMA
-  - [ ] Chen
-- [ ] DMA-SR
+  - [x] Chen
+- [x] DMA-SR
   - [x] DMA
-  - [ ] ShiftReduce
+  - [x] ShiftsReduce
 - [ ] GA (In paper's III-C)
 - [x] RW (In paper's III-C)
 

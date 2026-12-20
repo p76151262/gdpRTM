@@ -4,7 +4,9 @@ from functools import partial
 
 from common import parse_file, shift_cost
 from AFD_OFU import afd_ofu
+from DMA_Chen import dma_chen
 from DMA_OFU import dma, dma_ofu
+from DMA_SR import dma_sr
 from RW import DEFAULT_ITERATIONS, DEFAULT_SEED, rw
 
 
@@ -36,7 +38,13 @@ def main():
         seq = list(itertools.chain.from_iterable(seqs))
 
         print(f"RW seed: {args.rw_seed}, evaluations: {args.rw_iterations}")
-        for name, method in (("AFD-OFU", afd_ofu), ("DMA-OFU", dma_ofu), ("RW", search)):
+        for name, method in (
+            ("AFD-OFU", afd_ofu),
+            ("DMA-OFU", dma_ofu),
+            ("DMA-Chen", dma_chen),
+            ("DMA-SR", dma_sr),
+            ("RW", search),
+        ):
             dbcs = method(seq, variables, 2, 512)
             shifts = shift_cost(dbcs, seq)
             print(f"{name} DBCs: {[[variables[v] for v in dbc] for dbc in dbcs]}")
