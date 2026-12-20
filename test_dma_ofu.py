@@ -111,6 +111,8 @@ class DMAOFUTests(unittest.TestCase):
         self.assertIn('AFD-OFU shift cost: [14, 7] (total 21)', result.stdout)
         self.assertIn('DMA-OFU shift cost: [4, 5] (total 9)', result.stdout)
         self.assertIn('DMA-Chen shift cost: [4, 7] (total 11)', result.stdout)
+        self.assertIn("DMA-SR DBCs: [['b', 'c', 'd', 'e', 'h'], ['f', 'g', 'i', 'a']]", result.stdout)
+        self.assertIn('DMA-SR shift cost: [4, 5] (total 9)', result.stdout)
         self.assertIn('RW seed: 42, evaluations: 100', result.stdout)
         self.assertIn('RW shift cost:', result.stdout)
 

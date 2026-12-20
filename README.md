@@ -39,48 +39,57 @@ The executable is at `./RTSim/nvmain.fast`
 
 ## Usage
 
-Run from the project directory to compare AFD-OFU, DMA-OFU, DMA-Chen and RW. No extra dependencies are needed.
+Run from the project directory to compare AFD-OFU, DMA-OFU, DMA-Chen, DMA-SR and RW. No extra dependencies are needed.
 
 ```bash
 python ./main.py
 ```
 
-For `seq/example.seq`, the total shift costs are:
+The example uses `seq/example.seq` with 2 DBCs and 512 domains per DBC.
+The Python model uses lazy shifting with free first alignment per DBC.
+Single-port operation is a replication assumption because Table I of
+GDP-RTM does not specify a port count.
 
-```text
-AFD-OFU: 21 shifts
-DMA-OFU: 9 shifts
-DMA-Chen: 11 shifts
-RW: 9 shifts (Python 3.14.7, seed 0, 60000 evaluations)
-```
+| Method | DBC 1 | DBC 2 | Shifts per DBC | Total shifts |
+| --- | --- | --- | --- | ---: |
+| AFD-OFU | `abdgh` | `cief` | 14 + 7 | 21 |
+| DMA-OFU | `bcdeh` | `aifg` | 4 + 5 | 9 |
+| DMA-Chen | `bcdeh` | `afgi` | 4 + 7 | 11 |
+| DMA-SR | `bcdeh` | `fgia` | 4 + 5 | 9 |
+| RW | `aigf` | `bcdeh` | 5 + 4 | 9 |
 
-These are Python single-port, lazy model results with free first alignment per DBC.
+### DMA-Chen and DMA-SR
 
-DMA-Chen preserves the first K disjoint DBCs in DMA's first-use order.
-It calls `chen(..., num_ports=1)` on the remaining DBCs, using each DBC's
-own access subsequence. On the example, the layouts are `bcdeh` and `afgi`
-(4 + 7 shifts). Single-port operation is a replication assumption because
-the GDP-RTM paper's Table I does not specify a port count.
+Both methods preserve first-use order in the first K disjoint DBCs from
+`dma()`. They reorder each remaining DBC using only its own access subsequence.
+The ordering rules follow the [ShiftsReduce journal article](https://doi.org/10.1145/3372489).
 
-For the single-port Chen ordering, we follow Section 4.1 of the
-[ShiftsReduce journal article](https://doi.org/10.1145/3372489).
-Start with the vertex of greatest total edge weight, then prepend the
-vertex with greatest summed edge weight to all placed vertices. Ties favor
-higher total edge weight, then the input DBC order. The standalone Chen
-test uses the journal's 17 accesses in Fig. 3(a) and checks Fig. 10's
-`fbedca` layout and 33 shifts.
+- **DMA-Chen** calls `chen(..., num_ports=1)` (Section 4.1). It starts with
+  the vertex of greatest total edge weight, then prepends the vertex with
+  greatest summed edge weight to all placed vertices. Ties favor higher
+  total edge weight, then input DBC order.
+- **DMA-SR** calls `shifts_reduce()` (Algorithm 1). It grows the layout
+  from the center, selecting the next vertex by global adjacency and
+  choosing the left or right group by local adjacency.
+
+The standalone tests use the journal's 17 accesses in Fig. 3(a) on one DBC.
+Chen produces `fbedca` (33 shifts). ShiftsReduce produces `fedacb` (21 shifts),
+the Fig. 8 layout. Its mirror in Fig. 10 has the same cost.
+
+### Random walk
 
 RW follows Sections III-C and IV-A. Each of the 60,000 trials independently
 shuffles the variables and appends each to a uniformly chosen non-full DBC.
 This randomizes both assignment and order. The first placement with the
 lowest total shift cost wins. The sampling distribution and default seed (0)
-are implementation choices. Results can vary with seed and Python version.
+are implementation choices. The table uses Python 3.14.4 with the defaults.
+Results can vary with seed and Python version.
 
 For a shorter run, use `python main.py --rw-seed 42 --rw-iterations 1000`.
 For other traces, call `RW.rw(seq, variables, num_dbcs, num_domains, seed=0,
 iterations=60000)` with a flat sequence of zero-based variable indices.
 
-Run tests:
+### Tests
 
 ```bash
 python -m unittest -v
@@ -92,7 +101,7 @@ python -m unittest -v
 
 - [x] Main logics of Algorithm 1 (DMA)
 - [x] [Chen](https://ieeexplore.ieee.org/document/7445241)'s S-DBC-P algorithm for intra-DBC placement of variables in $V_{ndj}$
-- [ ] [ShiftsReduce](https://doi.org/10.1145/3372489) for intra-DBC placement
+- [x] [ShiftsReduce](https://doi.org/10.1145/3372489) for intra-DBC placement
 - [x] AFD-OFU
   - [x] AFD
   - [x] OFU
@@ -102,9 +111,9 @@ python -m unittest -v
 - [x] DMA-Chen
   - [x] DMA
   - [x] Chen
-- [ ] DMA-SR
+- [x] DMA-SR
   - [x] DMA
-  - [ ] ShiftsReduce
+  - [x] ShiftsReduce
 - [ ] GA (In paper's III-C)
 - [x] RW (In paper's III-C)
 

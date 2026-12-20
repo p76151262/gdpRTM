@@ -6,6 +6,7 @@ from common import parse_file, shift_cost
 from AFD_OFU import afd_ofu
 from DMA_Chen import dma_chen
 from DMA_OFU import dma, dma_ofu
+from DMA_SR import dma_sr
 from RW import DEFAULT_ITERATIONS, DEFAULT_SEED, rw
 
 
@@ -41,6 +42,7 @@ def main():
             ("AFD-OFU", afd_ofu),
             ("DMA-OFU", dma_ofu),
             ("DMA-Chen", dma_chen),
+            ("DMA-SR", dma_sr),
             ("RW", search),
         ):
             dbcs = method(seq, variables, 2, 512)
