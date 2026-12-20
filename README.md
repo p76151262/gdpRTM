@@ -45,51 +45,43 @@ Run from the project directory to compare AFD-OFU, DMA-OFU, DMA-Chen, DMA-SR and
 python ./main.py
 ```
 
-The example uses `seq/example.seq` with 2 DBCs and 512 domains per DBC.
-The Python model uses lazy shifting with free first alignment per DBC.
-Single-port operation is a replication assumption because Table I of
-GDP-RTM does not specify a port count.
+For `seq/example.seq`, the total shift costs are:
 
-| Method | DBC 1 | DBC 2 | Shifts per DBC | Total shifts |
-| --- | --- | --- | --- | ---: |
-| AFD-OFU | `abdgh` | `cief` | 14 + 7 | 21 |
-| DMA-OFU | `bcdeh` | `aifg` | 4 + 5 | 9 |
-| DMA-Chen | `bcdeh` | `afgi` | 4 + 7 | 11 |
-| DMA-SR | `bcdeh` | `fgia` | 4 + 5 | 9 |
-| RW | `aigf` | `bcdeh` | 5 + 4 | 9 |
+```text
+AFD-OFU: 21 shifts
+DMA-OFU: 9 shifts
+DMA-Chen: 11 shifts
+DMA-SR: 9 shifts
+RW: 9 shifts (Python 3.14.7, seed 0, 60000 evaluations)
+```
 
-### DMA-Chen and DMA-SR
+These are Python single-port, lazy model results with free first alignment per DBC.
 
-Both methods preserve first-use order in the first K disjoint DBCs from
-`dma()`. They reorder each remaining DBC using only its own access subsequence.
-The ordering rules follow the [ShiftsReduce journal article](https://doi.org/10.1145/3372489).
+DMA-Chen and DMA-SR preserve first-use order in the first K disjoint DBCs
+returned by `dma()`. Each remaining DBC is reordered using its own access
+subsequence. With 2 DBCs and 512 domains per DBC, the example gives:
 
-- **DMA-Chen** calls `chen(..., num_ports=1)` (Section 4.1). It starts with
-  the vertex of greatest total edge weight, then prepends the vertex with
-  greatest summed edge weight to all placed vertices. Ties favor higher
-  total edge weight, then input DBC order.
-- **DMA-SR** calls `shifts_reduce()` (Algorithm 1). It grows the layout
-  from the center, selecting the next vertex by global adjacency and
-  choosing the left or right group by local adjacency.
+| Method | Ordering | DBC 1 | DBC 2 | Shifts per DBC |
+| --- | --- | --- | --- | --- |
+| DMA-Chen | `chen(..., num_ports=1)` | `bcdeh` | `afgi` | 4 + 7 |
+| DMA-SR | `shifts_reduce()` | `bcdeh` | `fgia` | 4 + 5 |
 
-The standalone tests use the journal's 17 accesses in Fig. 3(a) on one DBC.
-Chen produces `fbedca` (33 shifts). ShiftsReduce produces `fedacb` (21 shifts),
-the Fig. 8 layout. Its mirror in Fig. 10 has the same cost.
-
-### Random walk
+Single-port operation is a replication assumption because GDP-RTM Table I
+does not specify a port count. See Section 4.1 of the
+[ShiftsReduce journal article](https://doi.org/10.1145/3372489) for the
+single-port Chen ordering and Algorithm 1 for ShiftsReduce.
 
 RW follows Sections III-C and IV-A. Each of the 60,000 trials independently
 shuffles the variables and appends each to a uniformly chosen non-full DBC.
 This randomizes both assignment and order. The first placement with the
 lowest total shift cost wins. The sampling distribution and default seed (0)
-are implementation choices. The table uses Python 3.14.4 with the defaults.
-Results can vary with seed and Python version.
+are implementation choices. Results can vary with seed and Python version.
 
 For a shorter run, use `python main.py --rw-seed 42 --rw-iterations 1000`.
 For other traces, call `RW.rw(seq, variables, num_dbcs, num_domains, seed=0,
 iterations=60000)` with a flat sequence of zero-based variable indices.
 
-### Tests
+Run tests:
 
 ```bash
 python -m unittest -v
