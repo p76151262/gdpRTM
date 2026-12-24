@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import mock_open, patch
 
-from common import parse_file
+from algorithms.common import access_stats, parse_file, shift_cost
 
 
 class ParseFileTests(unittest.TestCase):
@@ -14,3 +14,13 @@ class ParseFileTests(unittest.TestCase):
         with patch("builtins.open", mock_open(read_data="unexpected")):
             with self.assertRaises(ValueError):
                 parse_file("bad.seq")
+
+    def test_access_stats_unaccessed_last_is_minus_one(self):
+        freq, first, last = access_stats([0, 2, 0], 3)
+        self.assertEqual(freq, [2, 0, 1])
+        self.assertEqual(first, [0, -1, 1])
+        self.assertEqual(last, [2, -1, 1])
+
+    def test_shift_cost_initial_port_zero(self):
+        self.assertEqual(shift_cost([[0, 1, 2]], [2, 1]), [1])
+        self.assertEqual(shift_cost([[0, 1, 2]], [2, 1], initial_port=0), [3])

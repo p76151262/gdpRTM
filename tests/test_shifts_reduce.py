@@ -1,9 +1,9 @@
 import unittest
 from pathlib import Path
 
-from common import parse_file, shift_cost
-from DMA_SR import dma_sr
-from ShiftsReduce import order_vertices, shifts_reduce
+from algorithms.common import parse_file, shift_cost
+from algorithms.DMA import dma_sr
+from algorithms.ShiftsReduce import order_vertices, shifts_reduce
 
 
 def graph_from_edges(size, edges):
@@ -65,7 +65,7 @@ class ShiftsReduceTests(unittest.TestCase):
                 shifts_reduce(dbcs, seq, 2)
 
     def test_dma_sr_example(self):
-        instance = parse_file(Path(__file__).parent / "seq" / "example.seq")["example"]
+        instance = parse_file(Path(__file__).resolve().parent.parent / "seq" / "example.seq")["example"]
         variables, seq = instance["vars"], instance["seqs"][0]
         layout = dma_sr(seq, variables, 2, 512)
         self.assertEqual(["".join(variables[v] for v in dbc) for dbc in layout],

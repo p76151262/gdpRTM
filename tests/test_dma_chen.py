@@ -1,13 +1,16 @@
 import unittest
 from pathlib import Path
 
-from common import parse_file, shift_cost
-from DMA_Chen import dma_chen
+from algorithms.common import parse_file, shift_cost
+from algorithms.DMA import dma_chen
+
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 
 class DMAChenTests(unittest.TestCase):
     def test_gdp_example(self):
-        instance = parse_file(Path(__file__).parent / "seq" / "example.seq")["example"]
+        instance = parse_file(PROJECT_DIR / "seq" / "example.seq")["example"]
         variables, seq = instance["vars"], instance["seqs"][0]
         layout = dma_chen(seq, variables, 2, 512)
         self.assertEqual(["".join(variables[v] for v in dbc) for dbc in layout],

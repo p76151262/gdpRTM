@@ -2,7 +2,7 @@
 import unittest
 from copy import deepcopy
 
-from Chen import (
+from algorithms.Chen import (
     build_access_graph,
     chen,
     group_weight,
@@ -75,8 +75,10 @@ class TestChenAccessGraph(unittest.TestCase):
         self.assertEqual(graph[0][1], 1)
 
     def test_invalid_variable(self):
-        with self.assertRaises(ValueError):
-            build_access_graph([0, 3], ["A", "B"])
+        for bad in (3, -1, True, False):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    build_access_graph([0, bad], ["A", "B"])
 
 
 class TestChenGrouping(unittest.TestCase):

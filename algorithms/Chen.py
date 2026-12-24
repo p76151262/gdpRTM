@@ -15,7 +15,7 @@ def build_access_graph(seq: list[int], variables: list[str]):
     graph = {i: {} for i in range(n)}
 
     for var in seq:
-        if not isinstance(var, int) or not 0 <= var < n:
+        if isinstance(var, bool) or not isinstance(var, int) or not 0 <= var < n:
             raise ValueError(f"Invalid variable index: {var}")
 
     for u, v in zip(seq, seq[1:]):

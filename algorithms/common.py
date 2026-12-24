@@ -43,7 +43,7 @@ def parse_file(filename="./seq/example.seq") -> dict[str, dict[str, list[str]]]:
 def access_stats(seq: list, num_variables: int):
     freq = [0] * num_variables
     first = [-1] * num_variables
-    last = [0] * num_variables
+    last = [-1] * num_variables
 
     for time, var_idx in enumerate(seq):
         freq[var_idx] += 1
@@ -55,11 +55,18 @@ def access_stats(seq: list, num_variables: int):
     return freq, first, last
 
 
-def shift_cost(dbcs: list[list[int]], seq: list) -> list[int]:
+def shift_cost(
+    dbcs: list[list[int]],
+    seq: list,
+    *,
+    initial_port: int | None = None,
+) -> list[int]:
     """Number of shifts per DBC, single access port per DBC.
 
-    The port is assumed to be aligned to the first accessed variable of each
-    DBC, so the first access to a DBC is free (as in Fig. 3 of the paper).
+    When ``initial_port`` is None (default), the port is assumed to be aligned
+    to the first accessed variable of each DBC (free first alignment, as in
+    Fig. 3 of GDP-RTM). Setting ``initial_port=0`` matches RTSim's default
+    hardware initialization where every DBC's port starts at domain 0.
     """
     loc = {}
     for dbc_idx, dbc in enumerate(dbcs):
@@ -67,7 +74,7 @@ def shift_cost(dbcs: list[list[int]], seq: list) -> list[int]:
             loc[var_idx] = (dbc_idx, offset)
 
     shifts = [0] * len(dbcs)
-    port = [None] * len(dbcs)
+    port = [initial_port] * len(dbcs)
     for var_idx in seq:
         dbc_idx, offset = loc[var_idx]
         if port[dbc_idx] is not None:

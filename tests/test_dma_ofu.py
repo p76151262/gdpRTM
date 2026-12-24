@@ -4,15 +4,17 @@ import subprocess
 import sys
 import unittest
 
-from AFD_OFU import afd_ofu
-from common import parse_file, shift_cost
-from DMA_OFU import dma, dma_ofu
+from algorithms.AFD import afd_ofu
+from algorithms.common import parse_file, shift_cost
+from algorithms.DMA import dma, dma_ofu
 from main import algo1
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 
 class DMAOFUTests(unittest.TestCase):
     def setUp(self):
-        instance = parse_file(Path(__file__).parent / 'seq' / 'example.seq')['example']
+        instance = parse_file(PROJECT_DIR / 'seq' / 'example.seq')['example']
         self.variables = instance['vars']
         self.seq = instance['seqs'][0]
 
@@ -105,7 +107,7 @@ class DMAOFUTests(unittest.TestCase):
 
     def test_main_reports_both_methods(self):
         result = subprocess.run([sys.executable, '-B', 'main.py'],
-                                cwd=Path(__file__).parent, capture_output=True,
+                                cwd=PROJECT_DIR, capture_output=True,
                                 text=True, timeout=10, check=True)
         self.assertIn('AFD-OFU shift cost: [14, 7] (total 21)', result.stdout)
         self.assertIn('DMA-OFU shift cost: [4, 5] (total 9)', result.stdout)

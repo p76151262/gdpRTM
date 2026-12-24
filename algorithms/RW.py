@@ -2,7 +2,7 @@
 
 from random import Random
 
-from common import shift_cost
+from .common import shift_cost
 
 
 DEFAULT_ITERATIONS = 60_000
@@ -25,7 +25,8 @@ def _sample(num_variables, num_dbcs, num_domains, rng):
 
 
 def rw(seq: list, variables: list, num_dbcs: int, num_domains: int, *,
-       iterations: int = DEFAULT_ITERATIONS, seed: int = DEFAULT_SEED) -> list[list[int]]:
+       iterations: int = DEFAULT_ITERATIONS, seed: int = DEFAULT_SEED,
+       initial_port: int | None = None) -> list[list[int]]:
     """Return the first minimum-cost placement among independent samples."""
     for name, value in (("num_dbcs", num_dbcs), ("num_domains", num_domains),
                         ("iterations", iterations)):
@@ -42,4 +43,7 @@ def rw(seq: list, variables: list, num_dbcs: int, num_domains: int, *,
 
     rng = Random(seed)
     candidates = (_sample(n, num_dbcs, num_domains, rng) for _ in range(iterations))
-    return min(candidates, key=lambda dbcs: sum(shift_cost(dbcs, seq)))
+    return min(
+        candidates,
+        key=lambda dbcs: sum(shift_cost(dbcs, seq, initial_port=initial_port)),
+    )

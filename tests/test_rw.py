@@ -3,10 +3,10 @@ import unittest
 from itertools import permutations
 from unittest.mock import patch
 
-from AFD_OFU import afd_ofu
-from DMA_OFU import dma_ofu
-from common import shift_cost
-from RW import DEFAULT_ITERATIONS, rw
+from algorithms.AFD import afd_ofu
+from algorithms.DMA import dma_ofu
+from algorithms.common import shift_cost
+from algorithms.RW import DEFAULT_ITERATIONS, rw
 
 
 class RWTests(unittest.TestCase):
@@ -41,7 +41,7 @@ class RWTests(unittest.TestCase):
 
     def test_selects_first_minimum_and_uses_full_budget(self):
         candidates = [[[0, 2, 1], []], [[0, 2], [1]], [[1], [2, 0]], [[0, 1], [2]]]
-        with patch("RW._sample", side_effect=candidates) as sample:
+        with patch("algorithms.RW._sample", side_effect=candidates) as sample:
             best = rw([0, 1, 0], list("abc"), 2, 3, iterations=4)
         self.assertEqual(best, candidates[1])
         self.assertEqual(sample.call_count, 4)

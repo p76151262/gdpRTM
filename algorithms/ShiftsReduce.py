@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from Chen import build_access_graph, total_edge_weights
+from .Chen import build_access_graph, total_edge_weights
 
 
 def _extend(graph, side, scores, vertex):

@@ -1,3 +1,6 @@
 temp.txt
 test.seq
 __pycache__/
+*.nvt
+traces/
+results/

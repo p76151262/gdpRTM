@@ -1,5 +1,7 @@
-from common import access_stats
-from AFD_OFU import ofu
+from .OFU import ofu
+from .Chen import chen
+from .common import access_stats
+from .ShiftsReduce import shifts_reduce
 
 
 def dma(seq: list, variables: list, num_dbcs: int, num_domains: int):
@@ -56,3 +58,15 @@ def dma_ofu(seq: list, variables: list, num_dbcs: int, num_domains: int):
     """DMA distribution followed by OFU only on non-disjoint DBCs."""
     dbcs, k = dma(seq, variables, num_dbcs, num_domains)
     return dbcs[:k] + ofu(dbcs[k:], seq, len(variables))
+
+
+def dma_chen(seq: list, variables: list, num_dbcs: int, num_domains: int):
+    """Keep DMA's disjoint DBCs in first-use order and apply single-port Chen to the rest."""
+    dbcs, k = dma(seq, variables, num_dbcs, num_domains)
+    return dbcs[:k] + chen(dbcs[k:], seq, len(variables), num_ports=1)
+
+
+def dma_sr(seq: list, variables: list, num_dbcs: int, num_domains: int):
+    """Preserve DMA's disjoint DBCs and reorder only the remaining DBCs with ShiftsReduce."""
+    dbcs, k = dma(seq, variables, num_dbcs, num_domains)
+    return dbcs[:k] + shifts_reduce(dbcs[k:], seq, len(variables))
